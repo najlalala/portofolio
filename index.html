@@ -645,62 +645,156 @@
         margin: 10px 0 0;
       }
 
-      /* ===== Experience ===== */
-      .job {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        margin-bottom: 16px;
-        position: relative;
+      /* ===== Experience: timeline with collapsible details ===== */
+      #experience > h2 { margin-bottom: 8px; }
+      .exp-sub {
+        margin: 0 0 clamp(28px, 4vw, 48px);
+        font: italic 500 clamp(18px, 1.8vw, 24px) / 1.4 "Playfair Display", serif;
+        color: var(--accent);
       }
+      .timeline {
+        --num-w: 88px;
+        --rail-w: 32px;
+        --date-w: 170px;
+        --rail-line: color-mix(in srgb, var(--muted) 50%, transparent);
+        border-bottom: 1px solid var(--line);
+      }
+      .job {
+        position: relative;
+        display: grid;
+        grid-template-columns: var(--num-w) var(--rail-w) var(--date-w) minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+        padding: 36px 0 34px;
+        border-top: 1px solid var(--line);
+      }
+      .job:first-child { border-top: 0; }
+      /* vertical rail + dot */
+      .job::before {
+        content: "";
+        position: absolute;
+        top: -1px;
+        bottom: 0;
+        left: calc(var(--num-w) + var(--rail-w) / 2 - 0.5px);
+        width: 1px;
+        background: var(--rail-line);
+      }
+      .job:first-child::before { top: 46px; }
+      .job::after {
+        content: "";
+        position: absolute;
+        top: 42px;
+        left: calc(var(--num-w) + var(--rail-w) / 2 - 4.5px);
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--pink);
+        transition: background 0.25s, box-shadow 0.25s;
+      }
+      .job.open::after {
+        background: var(--accent);
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
+      }
+      .job-num {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        align-self: start;
+        font: 500 clamp(32px, 3.2vw, 46px) / 1 "Cormorant Garamond", "Playfair Display", serif;
+        color: var(--text);
+        cursor: pointer;
+      }
+      .job-date {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+        align-self: start;
+        padding: 3px 14px 0 14px;
+        font: 500 17px / 1.5 Inter, system-ui, sans-serif;
+        color: var(--accent);
+        cursor: pointer;
+      }
+      .job-date .nw { white-space: nowrap; }
+      .job-h { grid-column: 4; grid-row: 1; margin: 0; font: inherit; }
       .job-header {
         display: grid;
-        grid-template-columns: 210px 1fr 28px;
-        gap: 16px;
-        align-items: center;
-        text-align: left;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 16px;
+        align-items: start;
         width: 100%;
-        padding: 24px 28px;
-        border-radius: 12px;
+        text-align: left;
+        border-radius: 8px;
       }
-      .job-header .job-date {
-        padding-right: 16px;
-        border-right: 2px dashed var(--line);
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--accent);
+      .job-title {
+        grid-column: 1;
+        display: block;
+        font: 600 clamp(26px, 2.7vw, 36px) / 1.15 "Cormorant Garamond", "Playfair Display", serif;
+        color: var(--text);
+        transition: color 0.2s;
       }
-      .job h3 {
-        font-size: 24px;
+      .job-header .meta {
+        grid-column: 1;
+        display: block;
+        margin-top: 6px;
+        letter-spacing: 0.02em;
+      }
+      .job-ctl {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 2px;
       }
       .job-toggle {
-        font-size: 24px;
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        font-size: 20px;
+        line-height: 1;
         color: var(--accent);
-        transition: transform 0.3s;
-        text-align: center;
+        transition: transform 0.3s, background 0.2s;
       }
-      .job.open .job-toggle {
-        transform: rotate(45deg);
-      }
+      .job-header:hover .job-toggle { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+      .job.open .job-toggle { transform: rotate(45deg); }
       .job-body {
+        grid-column: 4;
+        grid-row: 2;
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows 0.35s;
+        transition: grid-template-rows 0.35s ease;
       }
-      .job.open .job-body {
-        grid-template-rows: 1fr;
-      }
+      .job.open .job-body { grid-template-rows: 1fr; }
       .job-body > div {
+        min-height: 0;
         overflow: hidden;
+        visibility: hidden;
+        transition: visibility 0s 0.35s;
       }
+      .job.open .job-body > div { visibility: visible; transition-delay: 0s; }
       .job-body ul {
-        margin: 0;
-        padding: 0 28px 24px 52px;
+        margin: 20px 0 0;
+        padding: 0 0 0 20px;
         color: var(--muted);
         font-size: 15px;
+        line-height: 1.65;
       }
-      .job-body li {
-        margin-bottom: 8px;
+      .job-body li { margin-bottom: 10px; padding-left: 4px; }
+      .job-body li::marker { color: var(--accent); }
+      .job-body li:last-child { margin-bottom: 0; }
+      @media (max-width: 860px) {
+        .timeline { --num-w: 0px; --rail-w: 28px; }
+        .job {
+          grid-template-columns: var(--rail-w) minmax(0, 1fr);
+          grid-template-rows: none;
+          padding: 28px 0 26px;
+        }
+        .job::before { left: calc(var(--rail-w) / 2 - 0.5px); }
+        .job:first-child::before { top: 40px; }
+        .job::after { top: 36px; left: calc(var(--rail-w) / 2 - 4.5px); }
+        .job-num, .job-date, .job-h, .job-body { grid-column: 2; grid-row: auto; }
+        .job-num { font-size: 28px; margin-bottom: 4px; }
+        .job-date { padding: 0 0 10px; }
       }
 
       /* ===== Tabs and How I work ===== */
@@ -1636,21 +1730,6 @@
         .nav-links a:not(.nav-contact) {
           display: none;
         }
-        .job-header {
-          grid-template-columns: 1fr 28px;
-        }
-        .job-header .job-date {
-          grid-column: 1/-1;
-          border: 0;
-          padding: 0;
-        }
-        .job-body ul {
-          padding-left: 44px;
-        }
-        .job-toggle {
-          grid-row: 2;
-          grid-column: 2;
-        }
       }
       #contact > p {
         margin: 0;
@@ -1860,7 +1939,7 @@
       }
       .pillar:hover { transform: none; }
       .pillar h3 { font-style: italic; font-weight: 500; font-size: 22px; color: #3d3a2b; margin-bottom: 0; }
-      .pillar p { font-size: 15px; line-height: 1.35; color: #85704f; }
+      .pillar p { font-size: 15px; line-height: 1.35; color: #5b4330; }
       .pillar .icon-badge { background: #ecdcdc; color: #9c5a63; }
       @media (max-width: 760px) {
         .postcard { transform: rotate(-2deg); }
@@ -2323,7 +2402,6 @@
         margin: 0 0 8px;
       }
       /* ===== Review round 7: job date, skill tab outline, education proportions ===== */
-      .job-header .job-date { font-size: 17px; font-weight: 500; }
       :root { --tab-outline: #4e2a2c; }
       @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tab-outline: #d9b2b3; } }
       :root[data-theme="dark"] { --tab-outline: #d9b2b3; }
@@ -2336,6 +2414,17 @@
       .edu-actions { margin-top: 26px; }
       .project-card .card-tags { margin: 6px 0 0; padding: 0 8px; gap: 6px; }
       .project-card .card-tags span { font-size: 12px; padding: 2px 10px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
+      /* ===== Skill tabs: softer outline ===== */
+      .skills-section .tabs button:not([aria-selected="true"]) {
+        border-color: color-mix(in srgb, var(--tab-outline) 38%, transparent);
+        transition: background 0.2s, border-color 0.2s;
+      }
+      .skills-section .tabs button:not([aria-selected="true"]):hover {
+        border-color: color-mix(in srgb, var(--tab-outline) 70%, transparent);
+      }
+      .tabs button:focus-visible { border-radius: 99px; outline-offset: 2px; }
+      #projects > h2, .workflow-card > h2 { margin-bottom: 8px; }
+      .exp-sub.tight { margin-bottom: 22px; }
     </style>
   </head>
   <body>
@@ -2779,13 +2868,14 @@
 
       <section id="experience" class="container">
         <h2>Experience</h2>
+        <p class="exp-sub">A record of my professional journey.</p>
         <div id="experience-list"></div>
       </section>
 
       <section class="container" id="how-i-work">
         <div class="workflow-card">
-          <div class="script raised">from raw data to decision</div>
           <h2>How I work</h2>
+          <p class="exp-sub tight">From raw data to decision.</p>
           <div class="tabs" role="tablist" id="workflow-tabs"></div>
           <div
             class="workflow-panel"
@@ -2845,8 +2935,8 @@
       </div>
 
       <section id="projects" class="container">
-        <div class="script">selected work</div>
         <h2>Projects</h2>
+        <p class="exp-sub tight">Selected work.</p>
         <div class="tabs" id="project-filters">
           <button data-filter="all" aria-pressed="true">All</button>
           <button data-filter="bi" aria-pressed="false">
@@ -3056,7 +3146,7 @@
             title: "Business Intelligence Intern",
             org: "PT Jaminan Kredit Indonesia · Jakarta",
             bullets: [
-              "Developed an Excel based monitoring report to track daily commitment vs. actual performance of guarantee volume and guarantee fees (IJP) across 9 regional offices. Utilized PivotTables, VLOOKUP, and advanced formulas to generate product-level performance analysis, including MtM, YoY, YTD, and gap to commitment metrics." ,
+              "Developed an Excel-based monitoring report that tracks daily commitment vs. actual guarantee volume and guarantee fees (IJP) across 9 regional offices, showing how far each office is from its target. Used PivotTables, VLOOKUP, and advanced formulas to produce product-level performance analysis, including month-to-month (MtM), year-over-year (YoY), and year-to-date (YTD) comparisons, plus the gap to commitment." ,
               "Designed and maintained a Pipeline Management Dashboard to monitor remaining workable business potential across 5 data sources, featuring interactive filters by regional office, branch, source, and product. Extracted, cleaned, and validated over 2 million records using Python and Excel. Developed a dedicated rebooking pipeline to identify potential business opportunities from terminated guarantees across 9 regions, with customer segmentation based on guarantee category and guarantee amount.",
               "Developed a weighted scoring mechanism within the pipeline management system to classify prospects into 4 priority levels based on business indicators, including product and industry-sector claim ratios, guarantee amount, recipient classification, and data source. Incorporated additional criteria, such as guarantee category and maturity date, to prioritize rebooking opportunities from terminated guarantees.",
             ],
@@ -3074,7 +3164,7 @@
             ],
           },
           {
-            period: "Desc 2023 – Desc 2025",
+            period: "Dec 2023 – Dec 2025",
             title: "Researcher",
             org: "IRIS Community · Surabaya",
             bullets: [
@@ -3808,31 +3898,40 @@
 
         /* ===== 4. Render ===== */
 
-        /* --- Experience accordion --- */
-        $("#experience-list").innerHTML = EXPERIENCE.map(
-          (job, i) => `
-      <div class="job">
-        <button class="job-header" aria-expanded="false">
-          <span class="job-date">${job.period}</span>
-          <span>
-            <h3>${job.title}</h3>
+        /* --- Experience timeline (first item open, the rest collapsed) --- */
+        $("#experience-list").innerHTML =
+          '<div class="timeline">' +
+          EXPERIENCE.map(
+            (job, i) => `
+      <div class="job${i === 0 ? " open" : ""}">
+        <span class="job-num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
+        <span class="job-date">${job.period.split(" – ").map((p, k, a) => `<span class="nw">${p}${k < a.length - 1 ? " –" : ""}</span>`).join(" ")}</span>
+        <h3 class="job-h">
+          <button class="job-header" id="job-btn-${i}" aria-expanded="${i === 0}" aria-controls="job-body-${i}">
+            <span class="job-title">${job.title}</span>
             <span class="meta">${job.org}</span>
-          </span>
-          <span class="job-toggle" aria-hidden="true">+</span>
-        </button>
-        <div class="job-body">
+            <span class="job-ctl" aria-hidden="true">
+              <span class="job-toggle">+</span>
+            </span>
+          </button>
+        </h3>
+        <div class="job-body" id="job-body-${i}" role="region" aria-labelledby="job-btn-${i}">
           <div>
             <ul>${job.bullets.map((b) => `<li>${b}</li>`).join("")}</ul>
           </div>
         </div>
       </div>`,
-        ).join("");
+          ).join("") +
+          "</div>";
 
-        $$(".job-header").forEach((button) => {
-          button.onclick = () => {
-            const isOpen = button.parentElement.classList.toggle("open");
+        $$(".job").forEach((job) => {
+          const button = job.querySelector(".job-header");
+          const toggle = () => {
+            const isOpen = job.classList.toggle("open");
             button.setAttribute("aria-expanded", isOpen);
           };
+          button.onclick = toggle;
+          job.querySelectorAll(".job-num, .job-date").forEach((el) => (el.onclick = toggle));
         });
 
         /* --- Generic tab bar: renders buttons, calls onSelect(index), selects first --- */
